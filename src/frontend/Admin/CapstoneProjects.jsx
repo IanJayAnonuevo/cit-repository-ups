@@ -326,11 +326,19 @@ export default function CapstoneProjects() {
                 </select>
               </div>
 
+<<<<<<< HEAD
+              {/* Upload Button and Search */}
+              <div className="flex items-center gap-3 ml-auto">
+                <button
+                  onClick={handleAdd}
+                  className="flex items-center justify-center w-10 h-10 text-white transition-colors bg-purple-600 rounded-lg shadow-md hover:bg-purple-700 hover:shadow-lg cursor-pointer"
+=======
               {/* Add Button and Search */}
               <div className="flex items-center gap-3 ml-auto">
                 <button
                   onClick={handleAdd}
                   className="flex items-center justify-center w-10 h-10 text-white transition-colors bg-purple-600 rounded-lg shadow-md hover:bg-purple-700 hover:shadow-lg"
+>>>>>>> upstream/main
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -386,7 +394,11 @@ export default function CapstoneProjects() {
                         <div className="flex items-center gap-3">
                           <button
                             onClick={() => handleEdit(capstone)}
+<<<<<<< HEAD
+                            className="text-purple-600 transition-colors hover:text-purple-700 cursor-pointer"
+=======
                             className="text-purple-600 transition-colors hover:text-purple-700"
+>>>>>>> upstream/main
                             title="Edit"
                           >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -396,7 +408,11 @@ export default function CapstoneProjects() {
 
                           <button
                             onClick={() => updateCapstoneStatus(capstone.id, 'Archived')}
+<<<<<<< HEAD
+                            className="text-gray-500 transition-colors hover:text-gray-700 cursor-pointer"
+=======
                             className="text-gray-500 transition-colors hover:text-gray-700"
+>>>>>>> upstream/main
                             title="Archive"
                           >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>
@@ -404,7 +420,11 @@ export default function CapstoneProjects() {
 
                           <button
                             onClick={() => handleDelete(capstone.id)}
+<<<<<<< HEAD
+                            className="text-red-500 transition-colors hover:text-red-600 cursor-pointer"
+=======
                             className="text-red-500 transition-colors hover:text-red-600"
+>>>>>>> upstream/main
                           >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -448,6 +468,61 @@ export default function CapstoneProjects() {
         </div>
 
         {/* Choice Modal - Manual Input or Bulk Upload */}
+<<<<<<< HEAD
+{isChoiceModalOpen && (
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
+    onClick={() => setIsChoiceModalOpen(false)}
+  >
+    <div
+      className="w-full max-w-md p-10 bg-white shadow-2xl rounded-2xl relative"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Close Button */}
+      <button
+        onClick={() => setIsChoiceModalOpen(false)}
+        className="absolute top-6 right-6 text-gray-400 transition-colors hover:text-gray-600 cursor-pointer"
+      >
+        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      {/* Header - Centered */}
+      <div className="text-center mb-10">
+        <h2 className="text-4xl font-bold">
+          <span className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-purple-600 to-purple-800">Add Capstone</span>
+        </h2>
+      </div>
+
+      {/* Buttons Container - Centered Content */}
+      <div className="flex flex-col items-center space-y-4">
+        {/* File Upload Button (Top) */}
+        <button
+          onClick={() => handleChoiceSelect('bulk')}
+          className="flex items-center justify-center w-64 gap-3 px-6 py-3 text-white transition-all bg-purple-600 hover:bg-purple-700 rounded-full shadow-md hover:shadow-lg cursor-pointer"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span className="text-lg font-medium">File Upload</span>
+        </button>
+
+        {/* Manual Input Button (Bottom) */}
+        <button
+          onClick={() => handleChoiceSelect('manual')}
+          className="flex items-center justify-center w-64 gap-3 px-6 py-3 text-white transition-all bg-purple-600 hover:bg-purple-700 rounded-full shadow-md hover:shadow-lg cursor-pointer"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+          <span className="text-lg font-medium">Manual Input</span>
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+=======
         {isChoiceModalOpen && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
@@ -495,6 +570,7 @@ export default function CapstoneProjects() {
           </div>
         )}
 
+>>>>>>> upstream/main
         {/* Manual Input Modal */}
         {isModalOpen && uploadType === 'manual' && (
           <div
@@ -638,7 +714,11 @@ export default function CapstoneProjects() {
           </div>
         )}
 
+<<<<<<< HEAD
+        {/* File Upload Modal */}
+=======
         {/* Bulk Upload Modal */}
+>>>>>>> upstream/main
         {isModalOpen && uploadType === 'bulk' && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm"
@@ -650,7 +730,11 @@ export default function CapstoneProjects() {
             >
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-gray-900">
+<<<<<<< HEAD
+                  File Upload
+=======
                   Bulk Upload
+>>>>>>> upstream/main
                 </h2>
                 <button
                   onClick={handleModalClose}

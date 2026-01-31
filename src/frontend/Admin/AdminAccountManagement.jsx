@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAdmin } from '../../contexts/AdminContext'
@@ -13,6 +12,8 @@ export default function AdminAccountManagement() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const [filterType, setFilterType] = useState('All')
+  const [filterRole, setFilterRole] = useState('All'); 
+  const [sortBy, setSortBy] = useState('A-Z');       
   const [searchQuery, setSearchQuery] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
@@ -180,16 +181,26 @@ export default function AdminAccountManagement() {
     }
   }
 
-  const filteredAdmins = admins.filter(admin => {
-    const matchesFilter = filterType === 'All' || admin.status === filterType
+  const filteredAdmins = admins
+  .filter(admin => {
+    const matchesStatus = filterType === 'All' || admin.status === filterType;
+    const matchesRole = filterRole === 'All' || admin.role === filterRole;
     const matchesSearch = !searchQuery ||
       admin.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       admin.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       admin.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      admin.role.toLowerCase().includes(searchQuery.toLowerCase())
+      admin.role.toLowerCase().includes(searchQuery.toLowerCase());
 
-    return matchesFilter && matchesSearch
+    return matchesStatus && matchesRole && matchesSearch;
   })
+  .sort((a, b) => {
+
+    if (sortBy === 'A-Z') {
+      return a.fullName.localeCompare(b.fullName);
+    } else {
+      return b.fullName.localeCompare(a.fullName);
+    }
+  });
 
   const totalFilteredPages = Math.ceil(filteredAdmins.length / itemsPerPage) || 1
   const paginatedAdmins = filteredAdmins.slice(
@@ -242,123 +253,101 @@ export default function AdminAccountManagement() {
         </div>
       </div>
     </div>
-
   )
 
-  return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Sidebar */}
-      <AdminSidebar />
+  const handleClearFilters = () => {
+  setFilterType('All');    
+  setFilterRole('All');    
+  setSearchQuery('');      
+  setSortBy('A - Z');     
+  setCurrentPage(1);      
+  };
 
-      {/* Main Content */}
+return (
+    <div className="flex min-h-screen bg-gray-50">
+      <AdminSidebar />
       <main className="flex-1 p-8 ml-20">
-        {/* Header */}
         <div className="mb-6">
-          <h1 className="text-4xl font-extrabold leading-tight md:text-5xl">
+          <h1 className="text-4xl font-extrabold md:text-5xl">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-purple-600 to-purple-800">Admin Account</span>{' '}
             <span className="text-gray-900">Management</span>
           </h1>
         </div>
 
-        {/* Controls and Table Container */}
         <div className="p-6 bg-white shadow-md rounded-xl">
-          {/* Filters and Search */}
-          {isLoading ? (
-            <SkeletonControls />
-          ) : (
-            <div className="flex flex-wrap items-center gap-4 mb-6">
-              {/* Filters */}
-              <div className="flex items-center gap-3">
-                <label className="text-sm font-medium text-gray-700">Filter:</label>
-                <select
-                  value={filterType}
-                  onChange={(e) => setFilterType(e.target.value)}
-                  className="px-4 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                >
-                  <option value="All">All</option>
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                </select>
-              </div>
+          <div className="flex flex-wrap items-center gap-4 mb-6">
+            <div className="flex items-center gap-3">
+              <label className="text-sm font-bold text-gray-700">Filter:</label>
+              <button
+                onClick={handleClearFilters}
+                className={`px-4 py-2 text-sm border rounded-lg transition-all duration-200 
+                  ${(filterType === 'All' && filterRole === 'All' && searchQuery === '') 
+                    ? 'bg-purple-100 border-purple-400 text-purple-700 font-bold' 
+                    : 'bg-gray-50 border-gray-300 text-gray-600 hover:bg-gray-200 active:scale-95'}`}
+              >
+                All
+              </button>
+            </div>
 
-              {/* Add Button and Search */}
-              <div className="flex items-center gap-3 ml-auto">
-                <button
-                  onClick={handleAdd}
-                  className="flex items-center justify-center w-10 h-10 text-white transition-colors bg-purple-600 rounded-lg shadow-md hover:bg-purple-700 hover:shadow-lg"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                </button>
-                <div className="relative">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search users..."
-                    className="w-64 py-2 pl-4 pr-10 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  />
-                  <svg className="absolute w-5 h-5 text-gray-400 -translate-y-1/2 right-3 top-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </div>
+            <select value={filterRole} onChange={(e) => setFilterRole(e.target.value)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg">
+              <option value="All">Role</option>
+              <option value="Admin">Admin</option>
+              <option value="Super Administrator">Super Administrator</option>
+            </select>
+
+            <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg">
+              <option value="All">Status</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+
+            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg">
+              <option value="A - Z">A - Z</option>
+              <option value="Z - A">Z - A</option>
+            </select>
+
+            <div className="flex items-center gap-3 ml-auto">
+              <button onClick={handleAdd} className="bg-purple-600 text-white p-2 rounded-lg hover:bg-purple-700 transition-colors cursor-pointer">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" strokeWidth={2} strokeLinecap="round"/></svg>
+              </button>
+              <div className="relative">
+                <input type="text" placeholder="Search users..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-64 py-2 pl-4 pr-10 border border-gray-300 rounded-full text-sm" />
+                <svg className="absolute w-5 h-5 text-gray-400 right-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" strokeWidth={2}/></svg>
               </div>
             </div>
-          )}
+          </div>
 
-          {/* Table */}
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="px-4 py-3 text-sm font-semibold text-left text-gray-700">Admin ID</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-left text-gray-700">Full Name</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-left text-gray-700">Email</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-left text-gray-700">Role</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-left text-gray-700">Status</th>
-                  <th className="px-4 py-3 text-sm font-semibold text-left text-gray-700">Action</th>
+                <tr className="border-b border-gray-200 text-left">
+                  <th className="px-4 py-3 text-sm font-semibold text-gray-700">Admin ID</th>
+                  <th className="px-4 py-3 text-sm font-semibold text-gray-700">Full Name</th>
+                  <th className="px-4 py-3 text-sm font-semibold text-gray-700">Email</th>
+                  <th className="px-4 py-3 text-sm font-semibold text-gray-700">Role</th>
+                  <th className="px-4 py-3 text-sm font-semibold text-gray-700">Status</th>
+                  <th className="px-4 py-3 text-sm font-semibold text-gray-700">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading || isRefreshing ? (
                   <>
-                    <SkeletonRow />
-                    <SkeletonRow />
-                    <SkeletonRow />
-                    <SkeletonRow />
-                    <SkeletonRow />
+                    <SkeletonRow /><SkeletonRow /><SkeletonRow />
                   </>
                 ) : (
                   paginatedAdmins.map((admin) => (
-                    <tr key={admin.id} className="transition-colors border-b border-gray-100 hover:bg-gray-50">
+                    <tr key={admin.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                       <td className="px-4 py-3 text-sm text-gray-900">{admin.id}</td>
                       <td className="px-4 py-3 text-sm text-gray-900">{admin.fullName}</td>
                       <td className="px-4 py-3 text-sm text-gray-700">{admin.email}</td>
                       <td className="px-4 py-3 text-sm text-gray-700">{admin.role}</td>
                       <td className="px-4 py-3 text-sm">
-                        <span className={admin.status === 'Active' ? 'text-green-600 font-medium' : 'text-red-600 font-medium'}>
-                          {admin.status}
-                        </span>
+                        <span className={admin.status === 'Active' ? 'text-green-600 font-medium' : 'text-red-600 font-medium'}>{admin.status}</span>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <button
-                            onClick={() => handleEdit(admin)}
-                            className="text-purple-600 transition-colors hover:text-purple-700"
-                          >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                            </svg>
-                          </button>
-                          <button
-                            onClick={() => handleDelete(admin.id)}
-                            className="text-red-500 transition-colors hover:text-red-600"
-                          >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                          </button>
+                        <div className="flex gap-3">
+                          <button onClick={() => handleEdit(admin)} className="text-purple-600 hover:text-purple-800 cursor-pointer"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" strokeWidth={2}/></svg></button>
+                          <button onClick={() => handleDelete(admin.id)} className="text-red-500 hover:text-red-700 cursor-pointer"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" strokeWidth={2}/></svg></button>
                         </div>
                       </td>
                     </tr>
@@ -408,12 +397,12 @@ export default function AdminAccountManagement() {
             >
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold text-gray-900">
-                  {formData.id ? 'Edit' : 'Add'} admin account
+                  {formData.id ? 'Edit' : 'Add'} Admin Account
                 </h2>
                 <button
                   onClick={handleModalClose}
                   disabled={hasInputData()}
-                  className={`text-gray - 400 hover: text - gray - 600 transition - colors ${hasInputData() ? 'opacity-50 cursor-not-allowed' : ''} `}
+                  className={`cursor-pointer text-gray - 400 hover: text - gray - 600 transition - colors ${hasInputData() ? 'opacity-50 cursor-not-allowed' : ''} `}
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -540,7 +529,7 @@ export default function AdminAccountManagement() {
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2 text-white transition-colors rounded-lg shadow-md bg-pur-pointerple-600 cursor hover:bg-purple-700 hover:shadow-lg"
+                    className="px-6 py-2 text-white transition-colors rounded-lg shadow-md bg-violet-600 cursor-pointer hover:bg-violet-700 hover:shadow-lg"
                   >
                     Save
                   </button>
@@ -614,7 +603,7 @@ export default function AdminAccountManagement() {
                   </svg>
                 </div>
               </div>
-              <h2 className="mb-2 text-2xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-purple-600 to-purple-800">Success</h2>
+              <h2 className="mb-2 text-2xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-purple-600 to-purple-800 handleAdd">Success</h2>
               <p className="mb-6 text-center text-gray-600">{modalMessage}</p>
               <button
                 onClick={() => setShowSuccessModal(false)}
@@ -675,8 +664,8 @@ export default function AdminAccountManagement() {
                   </svg>
                 </div>
               </div>
-              <h2 className="mb-2 text-2xl font-bold text-center text-gray-900">Confirm Delete</h2>
-              <p className="mb-6 text-center text-gray-600">Are you sure you want to delete <strong>{deleteItem?.name}</strong>? This action cannot be undone.</p>
+              <h2 className="mb-2 text-2xl font-bold text-center text-gray-900 cursor-pointer">Confirm Delete</h2>
+              <p className="mb-6 text-center text-gray-600 cursor-pointer">Are you sure you want to delete <strong>{deleteItem?.name}</strong>? This action cannot be undone.</p>
               <div className="flex gap-3">
                 <button
                   onClick={() => {
