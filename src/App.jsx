@@ -12,6 +12,7 @@ import AdminDashboard from './frontend/Admin/AdminDashboard'
 import CapstoneProjects from './frontend/Admin/CapstoneProjects'
 import ManuscriptUploads from './frontend/Admin/ManuscriptUploads'
 import ManuscriptDetail from './frontend/Admin/ManuscriptDetail'
+import PublishManuscript from './frontend/Admin/PublishManuscript'
 import AdminAccountManagement from './frontend/Admin/AdminAccountManagement'
 import AdminSettings from './frontend/Admin/AdminSettings'
 import SignUp from './frontend/SignUp'
@@ -20,7 +21,6 @@ import AuthTestPage from './frontend/AuthTestPage'
 
 
 export default function App() {
-	// Root Component
 	return (
 		<AuthProvider>
 			<AdminProvider>
